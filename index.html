@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Hirud4n Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #7000ff; /* Ungu Neon */
+            --secondary: #00f3ff; /* Biru Cyan */
+            --accent: #ff0055; /* Merah Pink */
+            --dark: #050505;
+            --card-bg: #101015;
+            --text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.2) 0%, transparent 20%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(16, 16, 21, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(112, 0, 255, 0.15);
+            position: relative;
+            margin: 20px;
+        }
+
+        /* --- Header & Progress --- */
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--secondary);
+            text-shadow: 0 0 10px var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* --- Question Section --- */
+        .question-box {
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Options --- */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- Result Section (Hidden by default) --- */
+        .result-box {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            margin: 20px 0;
+            color: var(--secondary);
+        }
+
+        .result-msg {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn-restart {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--accent);
+            transition: transform 0.2s;
+        }
+
+        .btn-restart:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- Animation Utility --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none; }
+        
+        /* Canvas untuk Confetti */
+        #confetti-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <div id="quiz-interface">
+            <div class="quiz-header">
+                <h1 class="title">DO YOU KNOW ABOUT Hiru?</h1>
+                <p style="color: #aaa;">Jawab dengan jujur, jangan nyontek!</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="question-box" id="questionText">
+                Loading Question...
+            </div>
+
+            <div class="options-grid" id="optionsContainer">
+                </div>
+        </div>
+
+        <div id="result-interface" class="result-box">
+            <h2 id="result-title" class="title">RESULT</h2>
+            <div class="score-text" id="final-score">0%</div>
+            <p class="result-msg" id="final-msg">Pesan akan muncul di sini.</p>
+            <button class="btn-restart" onclick="restartQuiz()" id="retry-btn">ULANGI LAGI!</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA PERTANYAAN (SILAKAN EDIT DI SINI) ---
+        // Format: { q: "Pertanyaan", options: ["A", "B", "C"], answer: 0 (0=A, 1=B, 2=C) }
+        
+        const questions = [
+            {
+                q: "Apa jurusan kuliah yang sedang Hiru ambil saat ini?",
+                options: [
+                    "A. Cybersecurity (Biar bisa ngelacak kamu)",
+                    "B. Teknik Informatika (Coding is life)",
+                    "C. Hukum (Biar bisa nuntut kamu)"
+                ],
+                answer: 1 // Kunci Jawaban: B (Informatika)
+            },
+            {
+                q: "Hiru itu aslinya orangnya gimana sih?",
+                options: [
+                    "A. Emosian 😡",
+                    "B. Chill (nonchalant 😁)",
+                    "C. NERD 🤓(Trash)"
+                ],
+                answer: 1 // Kunci Jawaban: B
+            },
+           {
+                q: "Kalau disuruh milih makan apa, Hiru lebih suka yang mana?",
+                options: [
+                    "A. Mie Gacoan loh ya (Level 1)😭",
+                    "B. Ayam Gemprek Nyam-Nyam😋",
+                    "C. Mie Ayam Full Toping🤤"
+             ],
+             answer: 2 // Jawaban: C
+            },
+            {
+                q: "Hiru itu anak kuliahan yang sibuk. Kalau lagi stres tugas, dia biasanya...",
+                options: [
+                    "A. Nangis di pojokan",
+                    "B. Mocking his friend (Zayn) ",
+                    "C. Sung Login Game Mabar ae!😜"
+                ],
+                answer: 2 // Kunci Jawaban: C (Asumsi gamer) - Ubah jika salah!
+            },
+            {
+                q: "Kenapa Hiru sering udahan main game duluan?",
+                options: [
+                    "A. Karena kuota udah habis😭",
+                    "B. Karena mata udah buram🤓",
+                    "C. Karena takut dimarahin Mama🥀"
+                ],
+                answer: 1 // Kunci Jawaban: B
+            },
+            {
+                q: "Hiru paling males kalau...",
+                options: [
+                    "A. Zayn suka turu malam😓",
+                    "B. Internet lemot (MARAH😠)",
+                    "C. Dua-duanya benar"
+                ],
+                answer: 2 // Kunci Jawaban: C
+            },
+            {
+                q: "Siapa yang paling setia menemani Hiru saat ngerjain tugas kuliah?",
+                options: [
+                    "A. My Kisah Roblox😁",
+                    "B. Playlist Zayn 🤭",
+                    "C. Semuanya Benar"
+                ],
+                answer: 0 // Kunci Jawaban: C
+            },
+            {
+                q: "Kenapa Hiru betah temenan sama Zayn?",
+                options: [
+                    "A. Karena Zayn udah mau mengerti Hiru (W Zayn😜)",
+                    "B. Karena Zayn jago main game (Enggak juga)",
+                    "C. Gabut aja sih (Masuk akal sih)"
+                ],
+                answer: 0 // Kunci Jawaban: A (Sesuai cerita deep talk tadi)
+            }
+        ];
+
+        // --- GAME LOGIC ---
+        let currentQuestion = 0;
+        let score = 0;
+        
+        const quizInterface = document.getElementById('quiz-interface');
+        const resultInterface = document.getElementById('result-interface');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const finalScore = document.getElementById('final-score');
+        const finalMsg = document.getElementById('final-msg');
+        const resultTitle = document.getElementById('result-title');
+        const retryBtn = document.getElementById('retry-btn');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            questionText.innerText = q.q;
+            optionsContainer.innerHTML = ''; // Hapus opsi sebelumnya
+
+            // Update Progress Bar
+            const percent = ((currentQuestion) / questions.length) * 100;
+            progressBar.style.width = percent + '%';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            // Cek Jawaban
+            if (selectedIndex === questions[currentQuestion].answer) {
+                score++;
+            }
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                // Animasi kecil sebelum ganti soal
+                optionsContainer.style.opacity = '0';
+                setTimeout(() => {
+                    loadQuestion();
+                    optionsContainer.style.opacity = '1';
+                }, 300);
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizInterface.classList.add('hidden');
+            resultInterface.style.display = 'block';
+
+            // Hitung Persentase
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScore.innerText = percentage + '%';
+
+            // LOGIKA LULUS / TIDAK (Target 90%)
+            if (percentage >= 90) {
+                // LULUS
+                resultTitle.innerText = "MISSION ACCOMPLISHED!";
+                resultTitle.style.color = "#00f3ff";
+                finalMsg.innerHTML = "Weladalah! Kamu beneran 'Kamu Nyontek' ya? <br>Selamat, sulit dipercaya kamu tahu sedetail ini.<br>Sebagai hadiahnya: <b>Aku bangga padamu, Kiddo! 😜</b>";
+                retryBtn.innerText = "KEMBALI KE LOBBY";
+                retryBtn.onclick = () => alert("Makasih udah main! Sekarang tidur sana!");
+                startConfetti(); // Efek Konfeti
+            } else {
+                // GAGAL
+                resultTitle.innerText = "MISSION FAILED";
+                resultTitle.style.color = "#ff0055";
+                finalMsg.innerHTML = "Waduh, nilai kamu di bawah 90% nih.<br>Kamu belum cukup kenal sama 'Old Man' ini.<br>Masa hal dasar aja salah? 😤";
+                retryBtn.innerText = "ULANGI UJIAN (WAJIB)";
+                retryBtn.onclick = restartQuiz;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            resultInterface.style.display = 'none';
+            quizInterface.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // --- EFEK KONFETI SEDERHANA (Hanya muncul jika menang) ---
+        function startConfetti() {
+            const ctx = confettiCanvas.getContext('2d');
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            
+            const pieces = [];
+            for(let i=0; i<100; i++) {
+                pieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    size: Math.random() * 10 + 5,
+                    speed: Math.random() * 5 + 2
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                pieces.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                    p.y += p.speed;
+                    if(p.y > confettiCanvas.height) p.y = 0;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // Mulai Game
+        loadQuestion();
+
+    </script>
+</body>
+</html>
